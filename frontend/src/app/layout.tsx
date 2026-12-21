@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site';
+import { JsonLd } from '@/components/seo/json-ld';
+import { organizationLd, websiteLd } from '@/lib/structured-data';
 import { Manrope, Amiri, Bricolage_Grotesque } from 'next/font/google';
 import './globals.css';
 import './color-refresh.css';
@@ -27,30 +30,48 @@ const bricolageGrotesque = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Ilmbit — Online Islamic Education Platform',
+    default: SITE_TITLE,
     template: '%s | Ilmbit',
   },
-  description:
-    'Connect with qualified Islamic scholars for personalized 1:1 Quran, Hadith, Fiqh, and Arabic lessons. Structured learning from the comfort of your home.',
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  category: 'education',
   keywords: [
-    'Islamic education',
-    'online Quran classes',
-    'Quran teacher',
-    'Hadith studies',
-    'Fiqh',
-    'Arabic language',
-    'Islamic tutor',
+    'Islamic learning platform for kids',
+    'Islamic education for children',
+    'online Quran classes for kids',
+    'Quran learning platform',
+    'Quran lessons for children',
+    'one-to-one Quran teacher',
+    'Noorani Qaida',
+    'Tajweed for kids',
     'Hifz program',
-    'Tajweed',
-    'Muslim education',
+    'female Quran teacher',
   ],
-  authors: [{ name: 'Ilmbit' }],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
-    title: 'Ilmbit — Online Islamic Education Platform',
-    description: 'Connect with qualified Islamic scholars for personalized 1:1 lessons.',
-    siteName: 'Ilmbit',
     type: 'website',
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: '/',
+    locale: 'en_GB',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ['/opengraph-image'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
   },
 };
 
@@ -63,6 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body className="font-sans antialiased bg-white text-stone-900 min-h-screen" suppressHydrationWarning>
+        <JsonLd data={[organizationLd, websiteLd]} />
         <Providers>
           <div className="flex min-h-screen flex-col">
             <Header />

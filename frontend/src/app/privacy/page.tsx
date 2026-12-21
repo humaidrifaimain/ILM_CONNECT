@@ -4,6 +4,7 @@ import { LegalPage } from '@/components/legal/legal-page';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'How Ilmbit collects, uses, shares, and protects personal information.',
+  alternates: { canonical: '/privacy' },
 };
 
 const bulletClass = 'list-disc space-y-2 pl-5 marker:text-[#095F46]';

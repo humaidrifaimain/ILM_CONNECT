@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import WaitlistButton from '@/components/waitlist-button';
-import { arabicFont, chunky } from '@/components/home/playful-shapes';
+import { chunky } from '@/components/home/playful-shapes';
 
 const footerLinks = [
   {
@@ -124,12 +124,9 @@ export default function Footer() {
       </div>
 
       <div className="relative mt-16 bg-[#04241B] sm:mt-20">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-6 sm:flex-row sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-3 px-6 py-6 sm:flex-row sm:px-8">
           <p className="text-[13px] text-white/55" suppressHydrationWarning>
             © {new Date().getFullYear()} Ilmbit. All rights reserved.
-          </p>
-          <p className="text-[18px] text-[#EAD08A]" style={arabicFont}>
-            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </p>
         </div>
       </div>
