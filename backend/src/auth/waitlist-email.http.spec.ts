@@ -4,7 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import request = require('supertest');
 import { Resend } from 'resend';
 import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
+import { AuthService, waitlistOffer } from './auth.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 const send = jest.fn();
@@ -18,7 +18,7 @@ describe('Public form to email HTTP flow', () => {
     country: 'Sri Lanka', course: 'Noorani Qaida', pace: 'standard', notes: 'Weekend mornings',
   };
   const entry = { ...payload, id: 'request-id', createdAt: new Date('2026-11-02T10:00:00Z') };
-  const prisma = { waitlistEntry: { createMany: jest.fn(), findUniqueOrThrow: jest.fn() } };
+  const prisma = { waitlistEntry: { createMany: jest.fn(), findUniqueOrThrow: jest.fn(), findFirst: jest.fn(), findMany: jest.fn() } };
 
   beforeAll(async () => {
     const module = await Test.createTestingModule({
@@ -36,6 +36,8 @@ describe('Public form to email HTTP flow', () => {
     (Resend as unknown as jest.Mock).mockImplementation(() => ({ emails: { send } }));
     prisma.waitlistEntry.createMany.mockResolvedValue({ count: 1 });
     prisma.waitlistEntry.findUniqueOrThrow.mockResolvedValue(entry);
+    prisma.waitlistEntry.findFirst.mockResolvedValue({ createdAt: entry.createdAt });
+    prisma.waitlistEntry.findMany.mockResolvedValue([{ email: payload.email }]);
     send.mockResolvedValue({ data: { id: 'email-id' }, error: null });
   });
   afterAll(async () => { process.env = originalEnv; await app.close(); });
@@ -63,5 +65,21 @@ describe('Public form to email HTTP flow', () => {
   it('does not let public submissions choose the notification recipient', async () => {
     await request(app.getHttpServer()).post('/api/v1/auth/waitlist').send({ ...payload, to: 'someone@example.test' }).expect(400);
     expect(send).not.toHaveBeenCalled();
+  });
+  it('stores optional child details and tells the family which launch offer their place qualifies for', async () => {
+    prisma.waitlistEntry.findUniqueOrThrow.mockResolvedValue({ ...entry, childAge: '6', teacherPreference: 'female' });
+    const res = await request(app.getHttpServer()).post('/api/v1/auth/waitlist').send({ ...payload, childAge: '6', teacherPreference: 'female' }).expect(201);
+    expect(res.body.offer).toBe('free-month');
+    expect(prisma.waitlistEntry.createMany).toHaveBeenCalledWith(expect.objectContaining({ data: [expect.objectContaining({ childAge: '6', teacherPreference: 'female' })] }));
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining('Founding student #1: first month free') }), expect.anything());
+  });
+
+  it('rejects an unknown teacher preference', async () => {
+    await request(app.getHttpServer()).post('/api/v1/auth/waitlist').send({ ...payload, teacherPreference: 'any' }).expect(400);
+    expect(prisma.waitlistEntry.createMany).not.toHaveBeenCalled();
+  });
+
+  it('maps founding-family positions to the launch offer tiers', () => {
+    expect([1, 10, 11, 50, 51].map(waitlistOffer)).toEqual(['free-month', 'free-month', 'founding-discount', 'founding-discount', 'trial']);
   });
 });

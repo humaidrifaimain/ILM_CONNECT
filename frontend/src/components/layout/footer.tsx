@@ -4,24 +4,34 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { Mail, MapPin } from 'lucide-react';
+import WaitlistButton from '@/components/waitlist-button';
+import { arabicFont, chunky } from '@/components/home/playful-shapes';
 
-const footerLinks = {
-  Platform: [
-    { label: 'How It Works', href: '/#how-it-works' },
-    { label: 'Courses', href: '/#courses' },
-    { label: 'Pricing', href: '/pricing' },
-    { label: 'Become a Tutor', href: '/teach' },
-    { label: 'Free Trial', href: '/about#waitlist' },
-  ],
-
-  Support: [
-    { label: 'About Us', href: '/about' },
-    { label: 'Teach With Us', href: '/teach' },
-    { label: 'Contact Us', href: 'mailto:support@ilmbit.com' },
-    { label: 'Privacy Policy', href: '/privacy' },
-    { label: 'Terms of Service', href: '/terms' },
-  ],
-};
+const footerLinks = [
+  {
+    title: 'Platform',
+    chip: 'bg-[#FFD8C2]',
+    links: [
+      { label: 'Explore the platform', href: '/explore' },
+      { label: 'How lessons work', href: '/#how-it-works' },
+      { label: 'Our teachers', href: '/#teachers' },
+      { label: 'Courses', href: '/#courses' },
+      { label: 'Pricing', href: '/pricing' },
+      { label: 'For parents', href: '/#parents' },
+    ],
+  },
+  {
+    title: 'Ilmbit',
+    chip: 'bg-[#CDE9F7]',
+    links: [
+      { label: 'About us', href: '/about' },
+      { label: 'Teach with us', href: '/teach' },
+      { label: 'Contact us', href: 'mailto:support@ilmbit.com' },
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms of service', href: '/terms' },
+    ],
+  },
+];
 
 export default function Footer() {
   const pathname = usePathname();
@@ -33,65 +43,73 @@ export default function Footer() {
 
   if (shouldHide) return null;
   return (
-    <footer className="bg-gradient-to-br from-[#071412] via-[#0c211e] to-[#112f2a] border-t border-emerald-300/15 text-white select-none">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-14 lg:py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
-          {/* Brand */}
-          <div className="lg:col-span-2">
-            <Link href="/" className="inline-flex items-center mb-5 group" aria-label="ILMBIT home">
+    <footer className="relative overflow-hidden bg-[#095F46] text-white">
+      <div className="relative mx-auto max-w-7xl px-6 pt-16 sm:px-8 sm:pt-20">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Brand and the one action that matters */}
+          <div className="lg:col-span-5">
+            <Link href="/" className="group inline-flex" aria-label="Ilmbit home">
               <Image
                 src="/images/ilmbit-logo-white.png"
-                alt="ILMBIT"
+                alt="Ilmbit"
                 width={54}
                 height={71}
-                className="h-[66px] lg:h-[72px] xl:h-[76px] w-auto object-contain transition-transform group-hover:scale-[1.03]"
+                className="h-[70px] w-auto object-contain transition-transform group-hover:scale-[1.03]"
               />
             </Link>
-            <p className="text-sm lg:text-[15px] xl:text-[16px] text-emerald-50/68 max-w-sm lg:max-w-md mb-6 leading-relaxed">
-              Connecting qualified Islamic scholars with students worldwide. 
-              Structured, professional, 1:1 Islamic education from the comfort of your home.
+            <p className="mt-6 max-w-sm font-bricolage text-[24px] font-bold leading-[1.2] sm:text-[28px]">
+              Your child’s own Qur’an teacher, <span className="text-[#EAD08A]">right at home.</span>
             </p>
-            <div className="space-y-2.5 text-sm lg:text-[15px] text-emerald-50/72">
-              <a
-                href="mailto:support@ilmbit.com"
-                className="flex w-fit items-center gap-2 transition-colors hover:text-white"
-              >
-                <Mail className="h-4 w-4 text-emerald-300/80" aria-hidden="true" />
-                <span>support@ilmbit.com</span>
-              </a>
-              <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-emerald-300/80" aria-hidden="true" />
-                <span>Colombo, Sri Lanka</span>
-              </div>
-            </div>
+            <WaitlistButton source="footer" className={`${chunky.gold} mt-8`}>
+              Join the waitlist
+            </WaitlistButton>
           </div>
 
-          {/* Link columns */}
-          {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title}>
-              <h3 className="font-semibold text-sm lg:text-[15px] xl:text-[16px] mb-4 text-white">{title}</h3>
-              <ul className="space-y-2.5">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="text-sm lg:text-[15px] text-emerald-50/62 hover:text-white transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+          {/* Links */}
+          <div className="grid grid-cols-2 gap-8 sm:gap-10 lg:col-span-4">
+            {footerLinks.map(({ title, chip, links }) => (
+              <div key={title}>
+                <h3 className={`inline-flex rounded-full ${chip} px-4 py-1.5 font-bricolage text-[14px] font-bold text-[#04241B]`}>{title}</h3>
+                <ul className="mt-5 space-y-3">
+                  {links.map((link) => (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href}
+                        className="text-[15px] font-semibold text-white/80 underline-offset-[6px] transition-colors hover:text-white hover:underline hover:decoration-[#EAD08A] hover:decoration-2"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
 
-        {/* Bottom */}
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-emerald-50/45" suppressHydrationWarning>
+          {/* Contact card */}
+          <div className="lg:col-span-3">
+            <div className="rounded-[28px] bg-[#FFF7E8] p-6 text-[#04241B] shadow-[0_8px_0_#04241B]">
+              <p className="font-bricolage text-[19px] font-bold leading-[1.2]">Questions first?</p>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-[#04241B]/70">We’re happy to help before you join.</p>
+              <a href="mailto:support@ilmbit.com" className="mt-5 flex w-fit items-center gap-2.5 text-[15px] font-bold text-[#095F46] hover:underline">
+                <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
+                support@ilmbit.com
+              </a>
+              <p className="mt-3 flex items-center gap-2.5 text-[15px] font-semibold text-[#04241B]/70">
+                <MapPin className="h-[18px] w-[18px] text-[#095F46]" aria-hidden="true" />
+                Colombo, Sri Lanka
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="relative mt-16 bg-[#04241B] sm:mt-20">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-6 sm:flex-row sm:px-8">
+          <p className="text-[13px] text-white/55" suppressHydrationWarning>
             © {new Date().getFullYear()} Ilmbit. All rights reserved.
           </p>
-          <p className="text-xs text-emerald-50/45 font-arabic">
+          <p className="text-[18px] text-[#EAD08A]" style={arabicFont}>
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </p>
         </div>

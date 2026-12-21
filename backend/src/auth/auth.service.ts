@@ -7,6 +7,27 @@ import * as bcrypt from 'bcrypt';
 import { LoginDto, RegisterDto, WaitlistDto } from './dto/auth.dto';
 import { Role, UserStatus } from '@prisma/client';
 import { validateStudentHours } from '../availability/student-hours';
+import { CvUpload, TeacherApplicationDto, validateCv } from './teacher-application';
+
+/** Launch offer: families 1–10 get a free first month, 11–50 a founding-family discount, everyone a free trial. */
+export const FREE_MONTH_FAMILIES = 10;
+export const FOUNDING_DISCOUNT_FAMILIES = 50;
+export type WaitlistOffer = 'free-month' | 'founding-discount' | 'trial';
+const OFFER_LABELS: Record<WaitlistOffer, string> = {
+  'free-month': 'first month free',
+  'founding-discount': 'founding-family discount',
+  trial: 'free 30-minute trial',
+};
+export function waitlistOffer(position: number): WaitlistOffer {
+  if (position <= FREE_MONTH_FAMILIES) return 'free-month';
+  if (position <= FOUNDING_DISCOUNT_FAMILIES) return 'founding-discount';
+  return 'trial';
+}
+function teacherPreferenceLabel(value: string | null) {
+  if (value === 'male') return 'Male teacher';
+  if (value === 'female') return 'Female teacher';
+  return 'No preference';
+}
 
 @Injectable()
 export class AuthService {
@@ -20,8 +41,13 @@ export class AuthService {
     const fullName = dto.fullName.trim();
     if (!fullName) throw new BadRequestException('Enter your full name.');
     const email = dto.email.trim().toLowerCase();
-    await this.prisma.waitlistEntry.createMany({ data: [{ fullName, email, phone: dto.phone, country: dto.country, course: dto.course, pace: dto.pace, notes: dto.notes }], skipDuplicates: true });
+    await this.prisma.waitlistEntry.createMany({ data: [{ fullName, email, phone: dto.phone, country: dto.country, course: dto.course, pace: dto.pace, notes: dto.notes, childAge: dto.childAge?.trim() || null, teacherPreference: dto.teacherPreference ?? null }], skipDuplicates: true });
     const entry = await this.prisma.waitlistEntry.findUniqueOrThrow({ where: { email_course: { email, course: dto.course } } });
+    // Founding-family position: count distinct families (by email) who joined up to this family's first sign-up.
+    const firstJoin = await this.prisma.waitlistEntry.findFirst({ where: { email }, orderBy: { createdAt: 'asc' }, select: { createdAt: true } });
+    const earlierFamilies = await this.prisma.waitlistEntry.findMany({ where: { createdAt: { lte: firstJoin?.createdAt ?? entry.createdAt } }, distinct: ['email'], select: { email: true } });
+    const position = Math.max(earlierFamilies.length, 1);
+    const offer = waitlistOffer(position);
     const apiKey = process.env.RESEND_API_KEY?.trim();
     const from = process.env.RESEND_FROM_EMAIL?.trim();
     if (!apiKey || !from) {
@@ -42,6 +68,9 @@ export class AuthService {
           `Country: ${entry.country}`,
           `Course: ${entry.course}`,
           `Learning pace: ${entry.pace === 'fast-track' ? 'Fast Track' : 'Standard'}`,
+          `Child's age: ${entry.childAge || 'Not provided'}`,
+          `Teacher preference: ${teacherPreferenceLabel(entry.teacherPreference)}`,
+          `Founding student #${position}: ${OFFER_LABELS[offer]}`,
           '',
           'Notes / preferred schedule:',
           entry.notes || 'Not provided',
@@ -55,7 +84,7 @@ export class AuthService {
       this.logger.warn('Waitlist request saved; notification delivery failed');
       throw new ServiceUnavailableException('Your request is saved, but we could not email the team. Please try submitting again.');
     }
-    return { message: 'Your interest has been registered. Our team will contact you when a suitable schedule is available.' };
+    return { message: 'Your interest has been registered. Our team will contact you when a suitable schedule is available.', offer };
   }
 
   async requestPasswordReset(email: string) {
@@ -204,6 +233,79 @@ export class AuthService {
       if (e instanceof ConflictException || e instanceof BadRequestException) throw e;
       throw new InternalServerErrorException(e.message || String(e));
     }
+  }
+
+  /**
+   * Saves a teacher application with its CV. No account is created: the team reviews it,
+   * interviews the applicant, and invites only selected teachers to sign up.
+   */
+  async submitTeacherApplication(dto: TeacherApplicationDto, file: CvUpload | undefined) {
+    const { fileName, mimeType } = validateCv(file);
+    let specializations: string[];
+    try {
+      const parsed: unknown = JSON.parse(dto.specializations);
+      if (!Array.isArray(parsed)) throw new Error();
+      specializations = parsed.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).map((item) => item.trim().slice(0, 120)).slice(0, 12);
+    } catch {
+      throw new BadRequestException('Choose at least one subject you can teach.');
+    }
+    if (!specializations.length) throw new BadRequestException('Choose at least one subject you can teach.');
+    const clean = (value?: string) => value?.trim() || null;
+
+    const application = await this.prisma.teacherApplication.create({
+      data: {
+        fullName: dto.fullName.trim(),
+        email: dto.email.trim().toLowerCase(),
+        phone: dto.phone.trim(),
+        country: dto.country.trim(),
+        city: clean(dto.city),
+        qualification: dto.qualification.trim(),
+        institution: clean(dto.institution),
+        experience: dto.experience.trim(),
+        specializations,
+        availability: dto.availability.trim(),
+        about: clean(dto.about),
+        cvFileName: fileName,
+        cvMimeType: mimeType,
+        cvSize: file!.size,
+        cvData: Uint8Array.from(file!.buffer),
+      },
+    });
+
+    // Let the team know. The application is already saved, so a failed email is only logged.
+    const apiKey = process.env.RESEND_API_KEY?.trim();
+    const from = process.env.RESEND_FROM_EMAIL?.trim();
+    if (apiKey && from) {
+      try {
+        await new Resend(apiKey).emails.send({
+          from,
+          to: [process.env.WAITLIST_NOTIFICATION_EMAIL?.trim() || 'contact@bitmosolutions.com'],
+          replyTo: application.email,
+          subject: `New teacher application: ${application.fullName}`,
+          text: [
+            'New Ilmbit teacher application',
+            '',
+            `Name: ${application.fullName}`,
+            `Email: ${application.email}`,
+            `Phone / WhatsApp: ${application.phone}`,
+            `Location: ${[application.city, application.country].filter(Boolean).join(', ')}`,
+            `Qualification: ${application.qualification}${application.institution ? ` (${application.institution})` : ''}`,
+            `Experience: ${application.experience}`,
+            `Subjects: ${specializations.join(', ')}`,
+            `Availability: ${application.availability}`,
+            '',
+            'About them:',
+            application.about || 'Not provided',
+            '',
+            `CV: ${fileName} (download it from Admin > Applications)`,
+            `Application ID: ${application.id}`,
+          ].join('\n'),
+        }, { idempotencyKey: `teacher-application/${application.id}` });
+      } catch {
+        this.logger.warn('Teacher application saved; team notification failed');
+      }
+    }
+    return { received: true };
   }
 
   async login(dto: LoginDto) {

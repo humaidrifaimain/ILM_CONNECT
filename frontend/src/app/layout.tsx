@@ -5,6 +5,7 @@ import './color-refresh.css';
 import { Providers } from '@/lib/providers';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
+import MobileWaitlistBar from '@/components/layout/mobile-waitlist-bar';
 
 const manrope = Manrope({
   subsets: ['latin'],
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Header />
             <main className="flex-1">{children}</main>
             <Footer />
+            <MobileWaitlistBar />
           </div>
         </Providers>
       </body>

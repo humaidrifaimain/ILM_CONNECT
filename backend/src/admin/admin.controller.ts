@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Param, Body, Query, UseGuards, Req, Header } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Param, Body, Query, UseGuards, Req, Header, StreamableFile } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -55,6 +55,20 @@ export class AdminController {
   assignLecturer(@Req() req: any, @Param('id') id: string, @Body() dto: AssignLecturerDto) {
     return this.adminService.assignLecturerForRequest(id, dto.lecturerId, req.user.id);
   }
+
+  @Get('teacher-applications')
+  @Header('Cache-Control', 'no-store')
+  getTeacherApplications() { return this.adminService.getTeacherApplications(); }
+
+  @Get('teacher-applications/:id/cv')
+  @Header('Cache-Control', 'no-store')
+  async downloadTeacherCv(@Param('id') id: string) {
+    const cv = await this.adminService.getTeacherApplicationCv(id);
+    return new StreamableFile(Buffer.from(cv.cvData), { type: cv.cvMimeType, disposition: `attachment; filename="${cv.cvFileName.replace(/"/g, '')}"` });
+  }
+
+  @Delete('teacher-applications/:id')
+  deleteTeacherApplication(@Param('id') id: string) { return this.adminService.deleteTeacherApplication(id); }
 
   @Patch('lecturers/:id')
   updateLecturer(@Req() req: any, @Param('id') id: string, @Body() dto: UpdateLecturerDto) {

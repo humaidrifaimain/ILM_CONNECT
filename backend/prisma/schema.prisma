@@ -163,6 +163,34 @@ model LecturerProfile {
   @@map("lecturer_profiles")
 }
 
+// A teacher's application from the public Teach page. Applicants get no account:
+// the team interviews them and sends a sign-up invite only to those selected.
+// The CV is stored here because the API runs on serverless hosting, where files
+// written to disk do not persist.
+model TeacherApplication {
+  id              String   @id @default(uuid())
+  fullName        String   @map("full_name")
+  email           String
+  phone           String
+  country         String
+  city            String?
+  qualification   String
+  institution     String?
+  experience      String
+  specializations Json
+  availability    String
+  about           String?
+  cvFileName      String   @map("cv_file_name")
+  cvMimeType      String   @map("cv_mime_type")
+  cvSize          Int      @map("cv_size")
+  cvData          Bytes    @map("cv_data")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([email])
+  @@map("teacher_applications")
+}
+
 // -------------------------------------------------------------------------
 // SUBSCRIPTION & PAYMENT MODELS
 // -------------------------------------------------------------------------
@@ -666,6 +694,8 @@ model WaitlistEntry {
   course String
   pace String
   notes String
+  childAge String? @map("child_age")
+  teacherPreference String? @map("teacher_preference")
   createdAt DateTime @default(now()) @map("created_at")
   @@unique([email, course])
   @@map("waitlist_entries")

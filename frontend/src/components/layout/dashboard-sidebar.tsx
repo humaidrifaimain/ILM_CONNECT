@@ -83,6 +83,7 @@ const getLecturerCourseNav = (courseId: string): NavItem[] => [
 const adminNav: NavItem[] = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/waitlist', label: 'Waitlist', icon: UserCheck },
+  { href: '/admin/applications', label: 'Teacher applications', icon: GraduationCap },
   { href: '/admin/requests', label: 'Requests', icon: ClipboardList },
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/history', label: 'People & History', icon: FileText },

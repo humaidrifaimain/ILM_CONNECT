@@ -12,6 +12,26 @@ export class AdminService {
 
   async getWaitlist() { return this.prisma.waitlistEntry.findMany({ orderBy: { createdAt: 'desc' } }); }
 
+  /** Teacher applications, newest first, without the CV bytes. */
+  async getTeacherApplications() {
+    return this.prisma.teacherApplication.findMany({
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, fullName: true, email: true, phone: true, country: true, city: true, qualification: true, institution: true, experience: true, specializations: true, availability: true, about: true, cvFileName: true, cvSize: true, createdAt: true },
+    });
+  }
+
+  async getTeacherApplicationCv(id: string) {
+    const application = await this.prisma.teacherApplication.findUnique({ where: { id }, select: { cvData: true, cvMimeType: true, cvFileName: true } });
+    if (!application) throw new NotFoundException('Application not found');
+    return application;
+  }
+
+  async deleteTeacherApplication(id: string) {
+    const { count } = await this.prisma.teacherApplication.deleteMany({ where: { id } });
+    if (!count) throw new NotFoundException('Application not found');
+    return { deleted: true };
+  }
+
   async deleteWaitlistEntry(id: string) {
     return this.prisma.waitlistEntry.delete({ where: { id } });
   }
