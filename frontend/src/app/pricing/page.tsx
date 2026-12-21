@@ -97,7 +97,7 @@ export default function PricingPage() {
         <Wave fill={palette.cream} variant={2} />
       </section>
 
-      <PlayfulFaq id="pricing-faq" title={<>Pricing<br />questions.</>} intro="Anything else? Email support@ilmbit.com." items={faqs} />
+      <PlayfulFaq id="pricing-faq" title={<>Pricing<br />questions.</>} intro="Anything else? Email info@ilmbit.com." items={faqs} />
 
       <PlayfulFinalCta source="pricing-final" />
     </>

@@ -25,7 +25,7 @@ const footerLinks = [
     links: [
       { label: 'About us', href: '/about' },
       { label: 'Teach with us', href: '/teach' },
-      { label: 'Contact us', href: 'mailto:support@ilmbit.com' },
+      { label: 'Contact us', href: 'mailto:info@ilmbit.com' },
       { label: 'Privacy policy', href: '/privacy' },
       { label: 'Terms of service', href: '/terms' },
     ],
@@ -109,9 +109,9 @@ export default function Footer() {
                 </a>
               </div>
               <div className="mt-5 flex flex-col gap-3 border-t border-dashed border-[#04241B]/15 pt-4 sm:flex-row sm:flex-wrap sm:gap-x-7">
-                <a href="mailto:support@ilmbit.com" className="flex w-fit items-center gap-2.5 text-[15px] font-bold text-[#095F46] hover:underline">
+                <a href="mailto:info@ilmbit.com" className="flex w-fit items-center gap-2.5 text-[15px] font-bold text-[#095F46] hover:underline">
                   <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
-                  support@ilmbit.com
+                  info@ilmbit.com
                 </a>
                 <p className="flex items-center gap-2.5 text-[15px] font-semibold text-[#04241B]/70">
                   <MapPin className="h-[18px] w-[18px] text-[#095F46]" aria-hidden="true" />
