@@ -8,20 +8,14 @@ import { useAuth } from '@/lib/auth-context';
 import WaitlistButton from '@/components/waitlist-button';
 import { OpenBook } from '@/components/site/illustrations';
 import { FlagAustralia, FlagJapan, FlagQatar, FlagUAE, FlagUK, FlagUSA } from '@/components/site/flags';
-import { Kicker, Wave, arabicFont, chunky, h2, palette } from '@/components/home/playful-shapes';
-import { LessonJourney, PlayfulFinalCta, PlayfulHero, TeacherSection, group, inView, pop, rise } from '@/components/home/playful-blocks';
+import { Kicker, Wave, chunky, h2, palette } from '@/components/home/playful-shapes';
+import { PlayfulFinalCta, PlayfulHero, TeacherSection, group, inView, pop, rise } from '@/components/home/playful-blocks';
 
 const beliefs = [
   { icon: Trophy, title: 'Quality comes first', line: 'Every teacher is qualified, tested and interviewed first.', bg: palette.gold, shadow: '#C9A44B' },
   { icon: Sparkles, title: 'Learning feels joyful', line: 'Interactive, warm lessons children look forward to.', bg: palette.sky, shadow: '#7DBFE3' },
   { icon: HeartHandshake, title: 'Parents stay close', line: 'A note after every lesson, so you always know.', bg: palette.peach, shadow: '#E0A98A' },
 ];
-
-const alongTheWay = [
-  { value: '100', label: 'everyday du‘as', arabic: 'رَبِّ زِدْنِي عِلْمًا', english: '“My Lord, increase me in knowledge.”', source: 'Qur’an 20:114', bg: palette.gold, shadow: '#C9A44B' },
-  { value: '25', label: 'short hadith by heart', arabic: 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ', english: '“The best of you are those who learn the Qur’an and teach it.”', source: 'Sahih al-Bukhari', bg: palette.sky, shadow: '#7DBFE3' },
-  { value: '1', label: 'good habit a day', arabic: 'بِسْمِ اللَّهِ', english: 'Say Bismillah before every meal.', source: 'A Sunnah to live by', bg: palette.peach, shadow: '#E0A98A' },
-]
 
 // Where our teachers' students have joined from, as a sheet of postage stamps
 const countries = [
@@ -149,43 +143,9 @@ export default function AboutPage() {
             ))}
           </motion.ul>
         </div>
-        <Wave fill={palette.sky} variant={2} />
+        <Wave fill={palette.gold} variant={2} />
       </section>
 
-      <LessonJourney next={palette.deep} />
-
-      {/* Beyond reading */}
-      <section className="relative overflow-hidden bg-[#04241B] pb-28 pt-16 text-white sm:pb-32 sm:pt-20">
-        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-6 sm:px-8 lg:grid-cols-12 lg:gap-10">
-          <motion.div initial="hidden" whileInView="visible" viewport={inView} variants={rise} className="lg:col-span-4">
-            <Kicker tone="gold">More than reading</Kicker>
-            <h2 className={`${h2} mt-3`}>Faith they carry<br />into everyday life.</h2>
-            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-emerald-50/75">
-              Alongside the Qur’an, every lesson gives your child something to keep: a du‘a, a hadith or a good habit from the Sunnah.
-            </p>
-          </motion.div>
-          <motion.ol initial="hidden" whileInView="visible" viewport={inView} variants={group} className="grid gap-5 sm:grid-cols-3 lg:col-span-8">
-            {alongTheWay.map((item, i) => (
-              <motion.li
-                key={item.label}
-                variants={pop}
-                whileHover={{ y: -6 }}
-                className={`flex flex-col rounded-[30px] p-5 text-[#04241B] ${i === 1 ? 'sm:mt-10' : ''}`}
-                style={{ backgroundColor: item.bg, boxShadow: `0 8px 0 ${item.shadow}` }}
-              >
-                <span className="font-bricolage text-[52px] font-bold leading-[1.12] sm:text-[60px]">{item.value}</span>
-                <span className="text-[16px] font-bold leading-snug">{item.label}</span>
-                <span className="mt-5 flex flex-1 flex-col rounded-[22px] bg-white p-4">
-                  <span dir="rtl" lang="ar" className="text-center text-[22px] leading-[1.7] text-[#095F46]" style={arabicFont}>{item.arabic}</span>
-                  <span className="mt-2 text-center text-[14px] leading-snug text-[#04241B]/80">{item.english}</span>
-                  <span className="mt-auto pt-3 text-center text-[12px] font-bold text-[#04241B]/45">{item.source}</span>
-                </span>
-              </motion.li>
-            ))}
-          </motion.ol>
-        </div>
-        <Wave fill={palette.gold} />
-      </section>
 
       <div id="waitlist" className="scroll-mt-24">
         <PlayfulFinalCta
