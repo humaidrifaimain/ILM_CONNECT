@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Download, FileText, Mail, MessageCircle, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { API_BASE_URL, apiFetch, getAuthToken } from '@/lib/api';
@@ -58,6 +59,17 @@ export default function AdminTeacherApplicationsPage() {
   const [selected, setSelected] = useState<TeacherApplication | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!selected) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSelected(null);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [selected]);
+
   const { data: applications = [], isLoading, isError, isRefetching, refetch } = useQuery<TeacherApplication[]>({
     queryKey: ['adminTeacherApplications'],
     queryFn: () => apiFetch('/admin/teacher-applications'),
@@ -86,7 +98,8 @@ export default function AdminTeacherApplicationsPage() {
   }, [applications, search]);
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 animate-fade-in pb-16">
+    <>
+      <div className="mx-auto w-full max-w-7xl space-y-6 animate-fade-in pb-16">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-3">
@@ -170,80 +183,94 @@ export default function AdminTeacherApplicationsPage() {
           </table>
         </div>
       )}
+      </div>
 
-      {selected && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={() => setSelected(null)}>
-          <aside
-            role="dialog"
-            aria-label={`Application from ${selected.fullName}`}
-            onClick={(e) => e.stopPropagation()}
-            className="h-full w-full max-w-lg overflow-y-auto bg-white p-6 shadow-xl"
+      {selected &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex justify-end bg-stone-950/45 backdrop-blur-[1px]"
+            onClick={() => setSelected(null)}
           >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-black text-stone-900">{selected.fullName}</h2>
-                <p className="text-sm text-[#56635c]">Applied {formatDate(selected.createdAt)}</p>
-              </div>
-              <button onClick={() => setSelected(null)} aria-label="Close" className="rounded-lg p-2 text-stone-500 hover:bg-stone-100">
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              <a href={`mailto:${selected.email}`} className="inline-flex items-center gap-1.5 rounded-lg bg-[#eef6f2] px-3 py-2 text-xs font-semibold text-[#095F46]">
-                <Mail className="h-3.5 w-3.5" aria-hidden="true" /> Email
-              </a>
-              <a href={`https://wa.me/${selected.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-[#eef6f2] px-3 py-2 text-xs font-semibold text-[#095F46]">
-                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> WhatsApp
-              </a>
-              <button onClick={() => downloadCv(selected)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#095F46] px-3 py-2 text-xs font-semibold text-white">
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" /> {selected.cvFileName} ({formatSize(selected.cvSize)})
-              </button>
-            </div>
-
-            <dl className="mt-6 space-y-4 text-sm">
-              {[
-                ['Email', selected.email],
-                ['Phone / WhatsApp', selected.phone],
-                ['Location', [selected.city, selected.country].filter(Boolean).join(', ')],
-                ['Qualification', selected.qualification],
-                ['Studied at', selected.institution || 'Not given'],
-                ['Experience', selected.experience],
-                ['Subjects', (selected.specializations || []).join(', ')],
-                ['Availability', selected.availability],
-                ['About them', selected.about || 'Not given'],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="text-xs font-bold text-[#56635c]">{label}</dt>
-                  <dd className="mt-0.5 whitespace-pre-line text-stone-900">{value}</dd>
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Application from ${selected.fullName}`}
+              onClick={(e) => e.stopPropagation()}
+              className="flex h-full w-full max-w-lg flex-col overflow-y-auto bg-white p-6 shadow-2xl"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-black text-stone-900">{selected.fullName}</h2>
+                  <p className="text-sm text-[#56635c]">Applied {formatDate(selected.createdAt)}</p>
                 </div>
-              ))}
-            </dl>
-
-            <div className="mt-8 border-t border-[#eef2f0] pt-5">
-              {deleteId === selected.id ? (
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="text-stone-700">Remove this application and its CV for good?</span>
-                  <button
-                    onClick={() => deleteMutation.mutate(selected.id)}
-                    disabled={deleteMutation.isPending}
-                    className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
-                  >
-                    Yes, remove
-                  </button>
-                  <button onClick={() => setDeleteId(null)} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100">
-                    Cancel
-                  </button>
-                </div>
-              ) : (
-                <button onClick={() => setDeleteId(selected.id)} className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:underline">
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove application
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  aria-label="Close"
+                  className="rounded-lg p-2 text-stone-500 hover:bg-stone-100"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
-              )}
-            </div>
-          </aside>
-        </div>
-      )}
-    </div>
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-2">
+                <a href={`mailto:${selected.email}`} className="inline-flex items-center gap-1.5 rounded-lg bg-[#eef6f2] px-3 py-2 text-xs font-semibold text-[#095F46]">
+                  <Mail className="h-3.5 w-3.5" aria-hidden="true" /> Email
+                </a>
+                <a href={`https://wa.me/${selected.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-[#eef6f2] px-3 py-2 text-xs font-semibold text-[#095F46]">
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> WhatsApp
+                </a>
+                <button type="button" onClick={() => downloadCv(selected)} className="inline-flex items-center gap-1.5 rounded-lg bg-[#095F46] px-3 py-2 text-xs font-semibold text-white">
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" /> {selected.cvFileName} ({formatSize(selected.cvSize)})
+                </button>
+              </div>
+
+              <dl className="mt-6 space-y-4 text-sm">
+                {[
+                  ['Email', selected.email],
+                  ['Phone / WhatsApp', selected.phone],
+                  ['Location', [selected.city, selected.country].filter(Boolean).join(', ')],
+                  ['Qualification', selected.qualification],
+                  ['Studied at', selected.institution || 'Not given'],
+                  ['Experience', selected.experience],
+                  ['Subjects', (selected.specializations || []).join(', ')],
+                  ['Availability', selected.availability],
+                  ['About them', selected.about || 'Not given'],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-xs font-bold text-[#56635c]">{label}</dt>
+                    <dd className="mt-0.5 whitespace-pre-line text-stone-900">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="mt-8 border-t border-[#eef2f0] pt-5">
+                {deleteId === selected.id ? (
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-stone-700">Remove this application and its CV for good?</span>
+                    <button
+                      type="button"
+                      onClick={() => deleteMutation.mutate(selected.id)}
+                      disabled={deleteMutation.isPending}
+                      className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                    >
+                      Yes, remove
+                    </button>
+                    <button type="button" onClick={() => setDeleteId(null)} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100">
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" onClick={() => setDeleteId(selected.id)} className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:underline">
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove application
+                  </button>
+                )}
+              </div>
+            </aside>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
