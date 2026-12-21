@@ -11,7 +11,6 @@ const COUNTRY_HEADERS = [
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const clientTz = url.searchParams.get('tz') || '';
-  const clientLocale = url.searchParams.get('loc') || '';
 
   // 1. Detect country from edge / CDN headers
   const headerCountry = COUNTRY_HEADERS
@@ -22,7 +21,6 @@ export async function GET(request: Request) {
 
   // 2. Identify client timezone and locale signals
   const isColomboTimezone = clientTz.toLowerCase().includes('colombo') || clientTz === 'Asia/Colombo';
-  const isSriLankanLocale = clientLocale.toLowerCase().endsWith('-lk') || clientLocale.toLowerCase().startsWith('si') || clientLocale.toLowerCase().startsWith('ta');
 
   let isSriLanka = false;
   let vpnDetected = false;
@@ -42,8 +40,10 @@ export async function GET(request: Request) {
       finalCountry = 'LK';
     }
   } else if (normalizedCountry) {
-    // Edge IP says outside Sri Lanka:
-    if (isColomboTimezone || isSriLankanLocale) {
+    // Edge IP says outside Sri Lanka. Only a device set to Sri Lanka time counts as local
+    // (someone in Sri Lanka on a foreign VPN). Browser language is ignored: Tamil and
+    // Sinhala speakers live all over the world and should see USD.
+    if (isColomboTimezone) {
       // Real user physically in Sri Lanka using a foreign corporate or travel VPN.
       vpnDetected = true;
       isSriLanka = true;

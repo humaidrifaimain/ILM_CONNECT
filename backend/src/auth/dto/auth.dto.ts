@@ -109,4 +109,6 @@ export class WaitlistDto {
   @IsIn(['Noorani Qaida', 'Tajweed Quran Recitation', 'Hifz Memorization']) course: string;
   @IsIn(['standard', 'fast-track']) pace: string;
   @IsString() @MaxLength(2000) notes: string;
+  @IsOptional() @IsString() @MaxLength(40) childAge?: string;
+  @IsOptional() @IsIn(['male', 'female', 'no-preference']) teacherPreference?: string;
 }

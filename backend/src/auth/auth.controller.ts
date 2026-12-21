@@ -1,4 +1,6 @@
-import { Controller, Post, Body, Res, Get, UseGuards, Req } from '@nestjs/common';
+import { Controller, Post, Body, Res, Get, UseGuards, Req, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { CvUpload, MAX_CV_BYTES, TeacherApplicationDto } from './teacher-application';
 import { Response } from 'express';
 import { AuthService } from './auth.service';
 import { LoginDto, RegisterDto, ForgotPasswordDto, ResetPasswordDto, WaitlistDto } from './dto/auth.dto';
@@ -20,6 +22,13 @@ export class AuthController {
   @Post('register')
   async register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
+  }
+
+  /** Public teacher application from the Teach page: form fields plus a CV file. Creates no account. */
+  @Post('teacher-application')
+  @UseInterceptors(FileInterceptor('cv', { limits: { fileSize: MAX_CV_BYTES, files: 1 } }))
+  submitTeacherApplication(@Body() dto: TeacherApplicationDto, @UploadedFile() file: CvUpload) {
+    return this.authService.submitTeacherApplication(dto, file);
   }
 
   @Post('login')

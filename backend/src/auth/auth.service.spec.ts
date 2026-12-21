@@ -11,7 +11,7 @@ describe('Public waitlist email delivery', () => {
     phone: '+94771234567', country: 'Sri Lanka', course: 'Noorani Qaida',
     pace: 'standard', notes: 'Weekend mornings\nPlease contact by email.', createdAt: new Date('2026-11-02T10:00:00Z'),
   };
-  const prisma = { waitlistEntry: { createMany: jest.fn(), findUniqueOrThrow: jest.fn() } };
+  const prisma = { waitlistEntry: { createMany: jest.fn(), findUniqueOrThrow: jest.fn(), findFirst: jest.fn(), findMany: jest.fn() } };
   const service = new AuthService(prisma as any, {} as any);
   beforeEach(() => {
     jest.resetAllMocks();
@@ -19,6 +19,8 @@ describe('Public waitlist email delivery', () => {
     (Resend as unknown as jest.Mock).mockImplementation(() => ({ emails: { send } }));
     prisma.waitlistEntry.createMany.mockResolvedValue({ count: 1 });
     prisma.waitlistEntry.findUniqueOrThrow.mockResolvedValue(entry);
+    prisma.waitlistEntry.findFirst.mockResolvedValue({ createdAt: entry.createdAt });
+    prisma.waitlistEntry.findMany.mockResolvedValue([{ email: entry.email }]);
     send.mockResolvedValue({ data: { id: 'notification' }, error: null });
   });
   afterAll(() => { process.env = originalEnv; });

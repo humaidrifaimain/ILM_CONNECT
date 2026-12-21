@@ -6,6 +6,7 @@ import { AuthProvider } from './auth-context';
 import { ThemeProvider } from '@/components/theme-provider';
 import { LiveNotificationProvider } from '@/components/notifications/live-notification-provider';
 import { ToastContainer } from '@/components/ui/toast';
+import { WaitlistProvider } from './waitlist-context';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient({
@@ -22,8 +23,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ThemeProvider>
         <AuthProvider>
           <LiveNotificationProvider>
-            {children}
-            <ToastContainer />
+            <WaitlistProvider>
+              {children}
+              <ToastContainer />
+            </WaitlistProvider>
           </LiveNotificationProvider>
         </AuthProvider>
       </ThemeProvider>

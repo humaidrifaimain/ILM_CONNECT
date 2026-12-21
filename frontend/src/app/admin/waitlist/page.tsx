@@ -35,8 +35,13 @@ interface WaitlistEntry {
   course: string;
   pace: string;
   notes: string;
+  childAge?: string | null;
+  teacherPreference?: string | null;
   createdAt: string;
 }
+
+const teacherLabel = (value?: string | null) =>
+  value === 'female' ? 'Female teacher' : value === 'male' ? 'Male teacher' : 'Either';
 
 export default function AdminWaitlistPage() {
   const queryClient = useQueryClient();
@@ -115,7 +120,7 @@ export default function AdminWaitlistPage() {
   const handleExportCsv = () => {
     if (!filteredEntries.length) return;
     const rows = [
-      ['Full Name', 'Email', 'Phone', 'Country', 'Course', 'Pace', 'Notes', 'Submitted At'],
+      ['Full Name', 'Email', 'Phone', 'Country', 'Course', 'Pace', 'Child Age', 'Teacher Preference', 'Notes', 'Submitted At'],
       ...filteredEntries.map((e) => [
         e.fullName,
         e.email,
@@ -123,6 +128,8 @@ export default function AdminWaitlistPage() {
         e.country || '',
         e.course,
         e.pace === 'fast-track' ? 'Fast Track (3x/wk)' : 'Standard (2x/wk)',
+        e.childAge || '',
+        teacherLabel(e.teacherPreference),
         e.notes || '',
         new Date(e.createdAt).toISOString(),
       ]),
@@ -156,7 +163,7 @@ export default function AdminWaitlistPage() {
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            href="/about#waitlist"
+            href="/#join"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-xl border border-[#d6e0db] bg-white px-3.5 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:bg-stone-50 hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#095F46]"
@@ -329,7 +336,7 @@ export default function AdminWaitlistPage() {
           </p>
           <div className="mt-5">
             <Link
-              href="/about#waitlist"
+              href="/#join"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl bg-[#095F46] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#074c38]"
@@ -409,6 +416,11 @@ export default function AdminWaitlistPage() {
 
                       {/* Notes / Preferred schedule */}
                       <td className="px-4 py-4 max-w-xs">
+                        {(item.childAge || item.teacherPreference) && (
+                          <p className="mb-1.5 text-[11px] font-semibold text-[#095F46]">
+                            {[item.childAge && `Age ${item.childAge}`, item.teacherPreference && teacherLabel(item.teacherPreference)].filter(Boolean).join(' · ')}
+                          </p>
+                        )}
                         {item.notes ? (
                           <div
                             onClick={() => setSelectedEntry(item)}
@@ -522,6 +534,14 @@ export default function AdminWaitlistPage() {
                 <div>
                   <span className="font-semibold text-stone-500">Phone:</span>
                   <p className="font-bold text-stone-800">{selectedEntry.phone || 'None'}</p>
+                </div>
+                <div>
+                  <span className="font-semibold text-stone-500">Child&apos;s age:</span>
+                  <p className="font-bold text-stone-800">{selectedEntry.childAge || 'Not provided'}</p>
+                </div>
+                <div>
+                  <span className="font-semibold text-stone-500">Teacher:</span>
+                  <p className="font-bold text-stone-800">{teacherLabel(selectedEntry.teacherPreference)}</p>
                 </div>
               </div>
 
