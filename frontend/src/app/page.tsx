@@ -115,8 +115,8 @@ export default function HomePage() {
               <WaitlistButton source="home-hero" className={`${chunky.gold} w-full sm:w-auto`}>
                 Join the waitlist
               </WaitlistButton>
-              <Link href="#how-it-works" className="group inline-flex items-center justify-center gap-2 text-[15.5px] font-bold text-white/90 hover:text-white">
-                See a lesson
+              <Link href="#courses" className="group inline-flex items-center justify-center gap-2 text-[15.5px] font-bold text-white/90 hover:text-white">
+                Our courses
                 <ArrowDown className="h-4 w-4 text-[#EAD08A] transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
               </Link>
             </motion.div>
@@ -226,11 +226,6 @@ export default function HomePage() {
       </section>
 
       {/* ================================================================= */}
-      {/* A LESSON: five steps on a dotted path                            */}
-      {/* ================================================================= */}
-      <LessonJourney next="#ffffff" />
-
-      {/* ================================================================= */}
       {/* COURSES                                                           */}
       {/* ================================================================= */}
       <section id="courses" className="relative overflow-hidden bg-white pb-28 pt-16 sm:pb-32 sm:pt-20 lg:pb-36 scroll-mt-16">
@@ -267,13 +262,18 @@ export default function HomePage() {
             </div>
           </motion.div>
         </div>
-        <Wave fill="#FFE6D6" variant={2} />
+        <Wave fill={palette.sky} variant={2} />
       </section>
+
+      {/* ================================================================= */}
+      {/* A LESSON: five steps on a dotted path                            */}
+      {/* ================================================================= */}
+      <LessonJourney next="#FFE6D6" />
 
       {/* ================================================================= */}
       {/* TEACHERS                                                          */}
       {/* ================================================================= */}
-      <TeacherSection next={palette.deep} prev={{ bg: '#ffffff', variant: 2 }} />
+      <TeacherSection next={palette.deep} prev={{ bg: '#FFF7E8', variant: 2 }} />
 
       {/* ================================================================= */}
       {/* FOR PARENTS                                                       */}

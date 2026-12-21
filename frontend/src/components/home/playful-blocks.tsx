@@ -524,7 +524,7 @@ export function PlayfulFaq({ id, title, intro, items }: { id: string; title: Rea
   const [open, setOpen] = useState<number | null>(0);
   return (
     <section id={id} className="relative overflow-hidden bg-[#FFF7E8] py-20 sm:py-24 scroll-mt-16">
-      <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14">
+      <div className="relative mx-auto grid w-full max-w-[1360px] gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-10">
         <motion.div initial="hidden" whileInView="visible" viewport={inView} variants={rise} className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
           <Kicker>Good to know</Kicker>
           <h2 id={`${id}-heading`} className={`${h2} mt-3 text-[#04241B]`}>{title}</h2>
