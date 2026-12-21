@@ -10,7 +10,7 @@ export const SITE_URL = (
 export const SITE_NAME = 'Ilmbit';
 export const SITE_TITLE = 'Ilmbit: Islamic Learning Platform for Kids and Children';
 export const SITE_DESCRIPTION =
-  'Ilmbit is an Islamic learning platform built for kids and children: live one-to-one Qur’an lessons with vetted teachers, interactive slides, quizzes and badges, and a note to parents after every class.';
+  'An Islamic EdTech platform for kids and children: live one-to-one Qur’an lessons with vetted teachers, plus quizzes, badges and a note to parents after every class.';
 
 export const CONTACT = {
   email: 'info@ilmbit.com',
@@ -24,4 +24,4 @@ export const CONTACT = {
 export const absoluteUrl = (path = '/') => `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 
 // Pages that set their own Open Graph fields must repeat the preview image, or it is dropped.
-export const OG_IMAGE = [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Ilmbit: Islamic learning platform for kids and children' }];
+export const OG_IMAGE = [{ url: '/opengraph-image.jpg', width: 1200, height: 630, alt: 'Ilmbit: Qur’an learning made for kids and children' }];

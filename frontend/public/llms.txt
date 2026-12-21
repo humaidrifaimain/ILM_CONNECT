@@ -1,6 +1,6 @@
 # Ilmbit
 
-> Ilmbit is an Islamic learning platform built for kids and children. Each child gets live, one-to-one Qur'an lessons with a vetted teacher, interactive lesson slides, quizzes, stars and badges, and parents get class reminders and a note after every lesson on WhatsApp. Ilmbit is based in Colombo, Sri Lanka, and teaches students worldwide in English.
+> Ilmbit is an Islamic EdTech platform built for kids and children. Each child gets live, one-to-one Qur'an lessons with a vetted teacher, interactive lesson slides, quizzes, stars and badges, and parents get class reminders and a note after every lesson on WhatsApp. Ilmbit is based in Colombo, Sri Lanka, and teaches students worldwide in English.
 
 Ilmbit is currently taking waitlist sign-ups ahead of launch. Joining the waitlist is free and takes about a minute.
 
