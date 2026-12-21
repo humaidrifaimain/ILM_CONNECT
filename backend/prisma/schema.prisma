@@ -700,3 +700,25 @@ model WaitlistEntry {
   @@unique([email, course])
   @@map("waitlist_entries")
 }
+
+model SiteVisit {
+  id              String   @id @default(uuid())
+  sessionId       String   @unique @map("session_id")
+  visitorId       String   @map("visitor_id")
+  country         String   @default("Unknown")
+  countryCode     String?  @map("country_code")
+  entryPath       String   @map("entry_path")
+  currentPath     String   @map("current_path")
+  referrer        String?
+  deviceType      String   @default("desktop") @map("device_type")
+  pageViews       Int      @default(1) @map("page_views")
+  durationSeconds Int      @default(0) @map("duration_seconds")
+  startedAt       DateTime @default(now()) @map("started_at")
+  lastSeenAt      DateTime @default(now()) @map("last_seen_at")
+
+  @@index([startedAt])
+  @@index([lastSeenAt])
+  @@index([countryCode])
+  @@index([visitorId])
+  @@map("site_visits")
+}

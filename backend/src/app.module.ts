@@ -17,6 +17,7 @@ import { SupportModule } from './support/support.module';
 import { CurriculumModule } from './curriculum/curriculum.module';
 import { ProgressModule } from './progress/progress.module';
 import { LivekitModule } from './livekit/livekit.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { LivekitModule } from './livekit/livekit.module';
     CurriculumModule,
     ProgressModule,
     LivekitModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -31,6 +31,7 @@ import {
   HelpCircle,
   BookCheck,
   UserCheck,
+  Activity,
 } from 'lucide-react';
 
 interface NavItem {
@@ -82,6 +83,7 @@ const getLecturerCourseNav = (courseId: string): NavItem[] => [
 
 const adminNav: NavItem[] = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/analytics', label: 'Analytics', icon: Activity },
   { href: '/admin/waitlist', label: 'Waitlist', icon: UserCheck },
   { href: '/admin/applications', label: 'Teacher applications', icon: GraduationCap },
   { href: '/admin/requests', label: 'Requests', icon: ClipboardList },
@@ -167,6 +169,15 @@ export default function DashboardSidebar() {
     refetchInterval: 30000,
   });
   const waitlistCount = adminWaitlist?.length ?? 0;
+
+  // Live visitors count for sidebar badge — polls every 30s
+  const { data: adminAnalytics } = useQuery<{ summary?: { liveVisitors?: number } }>({
+    queryKey: ['adminAnalyticsSidebarCount'],
+    queryFn: () => apiFetch('/admin/analytics?range=24h'),
+    enabled: !!user && isAdminRoute,
+    refetchInterval: 30000,
+  });
+  const liveVisitorsCount = adminAnalytics?.summary?.liveVisitors ?? 0;
   
   let navItems: NavItem[] = [];
   let roleName = '';
@@ -226,6 +237,7 @@ export default function DashboardSidebar() {
           const isMessages = item.href.endsWith('/messages');
           const isRequests = item.href === '/admin/requests';
           const isWaitlist = item.href === '/admin/waitlist';
+          const isAnalytics = item.href === '/admin/analytics';
           let displayBadge = item.badge;
           if (isMessages && unreadCount > 0) {
             displayBadge = String(unreadCount > 99 ? '99+' : unreadCount);
@@ -233,6 +245,8 @@ export default function DashboardSidebar() {
             displayBadge = pendingRequestsCount > 0 ? String(pendingRequestsCount > 99 ? '99+' : pendingRequestsCount) : undefined;
           } else if (isWaitlist) {
             displayBadge = waitlistCount > 0 ? String(waitlistCount > 99 ? '99+' : waitlistCount) : undefined;
+          } else if (isAnalytics) {
+            displayBadge = liveVisitorsCount > 0 ? `${liveVisitorsCount > 99 ? '99+' : liveVisitorsCount} live` : undefined;
           }
           return (
             <Link
@@ -264,6 +278,11 @@ export default function DashboardSidebar() {
                 {collapsed && isWaitlist && waitlistCount > 0 && (
                   <span className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-[#10BF8D] text-[#0b3027] text-[8px] font-bold flex items-center justify-center">
                     {waitlistCount > 9 ? '9' : waitlistCount}
+                  </span>
+                )}
+                {collapsed && isAnalytics && liveVisitorsCount > 0 && (
+                  <span className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-[#10BF8D] text-[#0b3027] text-[8px] font-bold flex items-center justify-center">
+                    {liveVisitorsCount > 9 ? '9' : liveVisitorsCount}
                   </span>
                 )}
               </div>

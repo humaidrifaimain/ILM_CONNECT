@@ -77,7 +77,7 @@ export function DashboardTopbar() {
     } else if (segments.length === 2 && segments[0] === 'lecturer' && segments[1] === 'students') {
       pageTitle = 'My Students';
     } else {
-      const titles: Record<string, string> = { config: 'Configuration', book: 'Book Session', finance: 'Financial Reports', audit: 'Audit Log', users: 'User Management', requests: 'Requests & Support', support: 'Support & Help', materials: 'Course Materials', awards: 'Awards & Badges', feedback: 'Session Feedback' };
+      const titles: Record<string, string> = { analytics: 'Site Analytics', config: 'Configuration', book: 'Book Session', finance: 'Financial Reports', audit: 'Audit Log', users: 'User Management', requests: 'Requests & Support', support: 'Support & Help', materials: 'Course Materials', awards: 'Awards & Badges', feedback: 'Session Feedback' };
       pageTitle = titles[last] || last.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
     }
   }

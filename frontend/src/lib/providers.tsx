@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { LiveNotificationProvider } from '@/components/notifications/live-notification-provider';
 import { ToastContainer } from '@/components/ui/toast';
 import { WaitlistProvider } from './waitlist-context';
+import { SiteAnalyticsTracker } from '@/components/analytics/site-analytics-tracker';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient({
@@ -24,6 +25,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <AuthProvider>
           <LiveNotificationProvider>
             <WaitlistProvider>
+              <SiteAnalyticsTracker />
               {children}
               <ToastContainer />
             </WaitlistProvider>

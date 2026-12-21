@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { DashboardStatCard } from '@/components/layout/dashboard-stat-card';
-import { Users, DollarSign, Clock, AlertTriangle, UserPlus } from 'lucide-react';
+import { Users, DollarSign, Clock, AlertTriangle, UserPlus, Activity, Globe, ArrowUpRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
@@ -17,6 +17,22 @@ export default function AdminDashboard() {
     queryKey: ['adminStats'],
     queryFn: () => apiFetch('/admin/stats'),
     enabled: !!isAdmin,
+  });
+
+  const { data: analytics } = useQuery<{
+    summary: {
+      liveVisitors: number;
+      totalVisits: number;
+      uniqueVisitors: number;
+      avgDurationSeconds: number;
+      countriesCount: number;
+      topCountry: string | null;
+    };
+  }>({
+    queryKey: ['adminDashboardAnalytics'],
+    queryFn: () => apiFetch('/admin/analytics?range=7d'),
+    enabled: !!isAdmin,
+    refetchInterval: 20000,
   });
 
   if (isAuthLoading || (isAdmin && isStatsLoading)) {
@@ -49,11 +65,23 @@ export default function AdminDashboard() {
 
   const profitMargin = s.revenueThisMonth > 0 ? ((s.profitThisMonth / s.revenueThisMonth) * 100).toFixed(1) : 0;
 
+  const formatAvgDuration = (seconds: number) => {
+    const safe = Math.max(0, Math.round(seconds || 0));
+    if (safe < 60) return `${safe}s`;
+    const mins = Math.floor(safe / 60);
+    const secs = safe % 60;
+    return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
+  };
+
   return (
     <div className="mx-auto w-full space-y-5 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="mt-1 text-sm text-[#56635c]">Students, lecturers, and sessions at a glance.</p></div>
         <div className="flex flex-wrap items-center gap-2">
+          <Link href="/admin/analytics" className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-[#d6e0db] bg-white px-5 text-sm font-bold text-[#095F46] hover:bg-emerald-50">
+            <Activity className="h-4 w-4" />
+            Site Analytics
+          </Link>
           <Link href="/admin/waitlist" className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#d6e0db] bg-white px-5 text-sm font-bold text-[#095F46] hover:bg-emerald-50">Waitlist Leads</Link>
           <Link href="/admin/requests" className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#095F46] px-5 text-sm font-bold text-white hover:bg-[#074c38]">Review requests</Link>
         </div>
@@ -69,6 +97,61 @@ export default function AdminDashboard() {
         ].filter(stat => stat.show).map((stat) => (
           <DashboardStatCard key={stat.label} label={stat.label} value={stat.value} detail={stat.sub} icon={stat.icon} />
         ))}
+      </div>
+
+      {/* Site Analytics Snapshot */}
+      <div className="rounded-xl border border-[#d6e0db] bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2.5">
+            <h2 className="font-semibold text-stone-950">Site Traffic & Live Visitors</h2>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-[#eef6f2] px-2.5 py-0.5 text-xs font-bold text-[#095F46] tabular-nums">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              {analytics?.summary.liveVisitors ?? 0} live now
+            </span>
+          </div>
+          <Link
+            href="/admin/analytics"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#095F46] hover:underline"
+          >
+            <span>Open full analytics</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div>
+            <div className="text-xs text-[#56635c]">Site Visits (7d)</div>
+            <div className="mt-1 text-xl font-bold tabular-nums text-stone-950">
+              {(analytics?.summary.totalVisits ?? 0).toLocaleString()}
+            </div>
+            <div className="text-xs text-[#56635c] tabular-nums">
+              {(analytics?.summary.uniqueVisitors ?? 0).toLocaleString()} unique
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-[#56635c]">Live Visitors</div>
+            <div className="mt-1 text-xl font-bold tabular-nums text-[#095F46]">
+              {analytics?.summary.liveVisitors ?? 0}
+            </div>
+            <div className="text-xs text-[#56635c]">Active in last 2m</div>
+          </div>
+          <div>
+            <div className="text-xs text-[#56635c]">Avg. Time on Site</div>
+            <div className="mt-1 text-xl font-bold tabular-nums text-stone-950">
+              {formatAvgDuration(analytics?.summary.avgDurationSeconds ?? 0)}
+            </div>
+            <div className="text-xs text-[#56635c]">Active tab duration</div>
+          </div>
+          <div>
+            <div className="text-xs text-[#56635c]">Top Country</div>
+            <div className="mt-1 flex items-center gap-1.5 text-base font-bold text-stone-950 truncate">
+              <Globe className="h-4 w-4 shrink-0 text-[#095F46]" />
+              <span className="truncate">{analytics?.summary.topCountry || 'None yet'}</span>
+            </div>
+            <div className="text-xs text-[#56635c] tabular-nums">
+              {analytics?.summary.countriesCount ?? 0} countries reached
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className={`grid gap-4 ${isSuperAdmin ? 'xl:grid-cols-3' : 'xl:grid-cols-2'}`}>
