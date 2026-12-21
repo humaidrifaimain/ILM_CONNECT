@@ -61,10 +61,10 @@ export function LegalPage({
               Questions about these terms or your personal information are welcome.
             </p>
             <a
-              href="mailto:support@ilmbit.com"
+              href="mailto:info@ilmbit.com"
               className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#095F46] px-4 text-center text-sm font-bold text-white transition-colors hover:bg-[#074c38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#095F46] focus-visible:ring-offset-2"
             >
-              support@ilmbit.com
+              info@ilmbit.com
             </a>
             <Link
               href="/"

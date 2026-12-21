@@ -1,5 +1,6 @@
 'use client';
 
+import { PRICING_FAQS } from '@/lib/faqs';
 import { motion } from 'framer-motion';
 import { BarChart3, CalendarClock, Gamepad2, Lock, MessageCircleHeart, PlayCircle, Sparkles, UserRoundCheck } from 'lucide-react';
 import { FoundingTiers, PlanBuilder } from '@/components/pricing/launch-plans';
@@ -20,14 +21,6 @@ const included = [
   { icon: CalendarClock, text: 'Free rescheduling', bg: palette.gold },
 ];
 
-const faqs = [
-  { q: 'What do founding students get?', a: 'The first 10 students on the waitlist get their first month of Standard lessons free. Students 11 to 50 receive an exclusive founding-student discount. Every student can also book a free 30-minute trial lesson.' },
-  { q: 'Is the price the same for every course?', a: 'Yes. Noorani Qaida, Tajweed and Hifz all use the same plans. Standard is 8 lessons a month and Fast Track is 12 lessons a month.' },
-  { q: 'What is the difference between Standard and Fast Track?', a: 'Fast Track adds a third lesson each week, recordings to watch again and a detailed monthly progress report. You can move up at the start of any month.' },
-  { q: 'Do siblings each get their own lessons?', a: 'Yes. Every child has their own one-to-one lessons. Two children save 10% each, and three children save 15% each.' },
-  { q: 'Is there a contract?', a: 'No. Plans are monthly and you can cancel any month. Lessons can be rescheduled for free up to 12 hours before they start.' },
-  { q: 'Do I pay to join the waitlist?', a: 'No. Joining is free. We will contact you before launch to match your teacher and arrange your free trial lesson.' },
-];
 
 export default function PricingPage() {
   const { isSriLanka } = useUserLocation();
@@ -97,7 +90,7 @@ export default function PricingPage() {
         <Wave fill={palette.cream} variant={2} />
       </section>
 
-      <PlayfulFaq id="pricing-faq" title={<>Pricing<br />questions.</>} intro="Anything else? Email support@ilmbit.com." items={faqs} />
+      <PlayfulFaq id="pricing-faq" title={<>Pricing<br />questions.</>} intro="Anything else? Email info@ilmbit.com." items={PRICING_FAQS} />
 
       <PlayfulFinalCta source="pricing-final" />
     </>

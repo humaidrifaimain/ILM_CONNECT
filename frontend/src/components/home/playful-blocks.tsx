@@ -537,7 +537,7 @@ export function PlayfulFaq({ id, title, intro, items }: { id: string; title: Rea
             </span>
             <p className="pr-10 font-bricolage text-[20px] font-bold leading-[1.2]">Still wondering about something?</p>
             <p className="mt-2 text-[14.5px] text-emerald-50/80">Ask us anything. A real person replies, usually the same day.</p>
-            <a href="mailto:support@ilmbit.com" className={`${chunky.gold} mt-5 w-full`}>Email our team</a>
+            <a href="mailto:info@ilmbit.com" className={`${chunky.gold} mt-5 w-full`}>Email our team</a>
           </div>
         </motion.div>
 
@@ -600,7 +600,7 @@ export function PlayfulFaq({ id, title, intro, items }: { id: string; title: Rea
           </span>
           <p className="pr-10 font-bricolage text-[20px] font-bold leading-[1.2]">Still wondering about something?</p>
           <p className="mt-2 text-[14.5px] text-emerald-50/80">Ask us anything. A real person replies, usually the same day.</p>
-          <a href="mailto:support@ilmbit.com" className={`${chunky.gold} mt-5 w-full`}>Email our team</a>
+          <a href="mailto:info@ilmbit.com" className={`${chunky.gold} mt-5 w-full`}>Email our team</a>
         </div>
       </div>
     </section>

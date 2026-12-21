@@ -4,6 +4,7 @@ import { LegalPage } from '@/components/legal/legal-page';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'How Ilmbit collects, uses, shares, and protects personal information.',
+  alternates: { canonical: '/privacy' },
 };
 
 const bulletClass = 'list-disc space-y-2 pl-5 marker:text-[#095F46]';
@@ -138,7 +139,7 @@ const sections = [
           Depending on where you live, you may have rights to access, correct, delete, restrict, or object to the use of your personal information; receive a portable copy; withdraw consent; and complain to a data-protection authority. These rights may be subject to lawful exceptions.
         </p>
         <p>
-          Send a request to <a className="font-bold text-[#095F46] underline-offset-4 hover:underline" href="mailto:support@ilmbit.com">support@ilmbit.com</a>. We may need to verify your identity or authority as a parent or guardian before responding. You may also contact the Data Protection Authority of Sri Lanka or the regulator in your country.
+          Send a request to <a className="font-bold text-[#095F46] underline-offset-4 hover:underline" href="mailto:info@ilmbit.com">info@ilmbit.com</a>. We may need to verify your identity or authority as a parent or guardian before responding. You may also contact the Data Protection Authority of Sri Lanka or the regulator in your country.
         </p>
       </>
     ),
@@ -163,7 +164,7 @@ const sections = [
     title: 'Contact us',
     content: (
       <p>
-        For privacy questions or requests, email <a className="font-bold text-[#095F46] underline-offset-4 hover:underline" href="mailto:support@ilmbit.com">support@ilmbit.com</a>. You may also write to Ilmbit in Colombo, Sri Lanka.
+        For privacy questions or requests, email <a className="font-bold text-[#095F46] underline-offset-4 hover:underline" href="mailto:info@ilmbit.com">info@ilmbit.com</a>. You may also write to Ilmbit in Colombo, Sri Lanka.
       </p>
     ),
   },

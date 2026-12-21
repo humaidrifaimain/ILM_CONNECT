@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import WaitlistButton from '@/components/waitlist-button';
-import { arabicFont, chunky } from '@/components/home/playful-shapes';
+import { chunky } from '@/components/home/playful-shapes';
 
 const footerLinks = [
   {
@@ -25,7 +25,7 @@ const footerLinks = [
     links: [
       { label: 'About us', href: '/about' },
       { label: 'Teach with us', href: '/teach' },
-      { label: 'Contact us', href: 'mailto:support@ilmbit.com' },
+      { label: 'Contact us', href: 'mailto:info@ilmbit.com' },
       { label: 'Privacy policy', href: '/privacy' },
       { label: 'Terms of service', href: '/terms' },
     ],
@@ -109,9 +109,9 @@ export default function Footer() {
                 </a>
               </div>
               <div className="mt-5 flex flex-col gap-3 border-t border-dashed border-[#04241B]/15 pt-4 sm:flex-row sm:flex-wrap sm:gap-x-7">
-                <a href="mailto:support@ilmbit.com" className="flex w-fit items-center gap-2.5 text-[15px] font-bold text-[#095F46] hover:underline">
+                <a href="mailto:info@ilmbit.com" className="flex w-fit items-center gap-2.5 text-[15px] font-bold text-[#095F46] hover:underline">
                   <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
-                  support@ilmbit.com
+                  info@ilmbit.com
                 </a>
                 <p className="flex items-center gap-2.5 text-[15px] font-semibold text-[#04241B]/70">
                   <MapPin className="h-[18px] w-[18px] text-[#095F46]" aria-hidden="true" />
@@ -124,12 +124,9 @@ export default function Footer() {
       </div>
 
       <div className="relative mt-16 bg-[#04241B] sm:mt-20">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-6 sm:flex-row sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-3 px-6 py-6 sm:flex-row sm:px-8">
           <p className="text-[13px] text-white/55" suppressHydrationWarning>
             © {new Date().getFullYear()} Ilmbit. All rights reserved.
-          </p>
-          <p className="text-[18px] text-[#EAD08A]" style={arabicFont}>
-            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
           </p>
         </div>
       </div>

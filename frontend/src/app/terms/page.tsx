@@ -4,6 +4,7 @@ import { LegalPage } from '@/components/legal/legal-page';
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description: 'The terms that apply when using the Ilmbit education platform.',
+  alternates: { canonical: '/terms' },
 };
 
 const bulletClass = 'list-disc space-y-2 pl-5 marker:text-[#095F46]';
@@ -107,7 +108,7 @@ const sections = [
           <li>misuse learning materials or another person’s intellectual property.</li>
         </ul>
         <p>
-          Report urgent safeguarding or conduct concerns to <a className="font-bold text-[#095F46] underline-offset-4 hover:underline" href="mailto:support@ilmbit.com">support@ilmbit.com</a>. If someone is in immediate danger, contact the appropriate local emergency or child-protection authority first.
+          Report urgent safeguarding or conduct concerns to <a className="font-bold text-[#095F46] underline-offset-4 hover:underline" href="mailto:info@ilmbit.com">info@ilmbit.com</a>. If someone is in immediate danger, contact the appropriate local emergency or child-protection authority first.
         </p>
       </>
     ),
@@ -190,7 +191,7 @@ const sections = [
     title: 'Contact us',
     content: (
       <p>
-        Questions about these Terms may be sent to <a className="font-bold text-[#095F46] underline-offset-4 hover:underline" href="mailto:support@ilmbit.com">support@ilmbit.com</a>. You may also write to Ilmbit in Colombo, Sri Lanka.
+        Questions about these Terms may be sent to <a className="font-bold text-[#095F46] underline-offset-4 hover:underline" href="mailto:info@ilmbit.com">info@ilmbit.com</a>. You may also write to Ilmbit in Colombo, Sri Lanka.
       </p>
     ),
   },

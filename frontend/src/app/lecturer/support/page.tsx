@@ -373,10 +373,10 @@ function LecturerSupportContent() {
               <div className="pt-2 border-t border-[hsl(var(--border))] flex items-center justify-between text-xs">
                 <span className="text-[hsl(var(--muted-foreground))]">Academic Desk Email:</span>
                 <a
-                  href="mailto:support@ilmbit.com"
+                  href="mailto:info@ilmbit.com"
                   className="font-semibold text-[hsl(var(--primary))] hover:underline"
                 >
-                  support@ilmbit.com
+                  info@ilmbit.com
                 </a>
               </div>
             </div>
