@@ -73,7 +73,6 @@ export default function HomePage() {
             alt="Muslim family at home, the children having a live Qur’an lesson with their teacher on a laptop"
             fill
             priority
-            unoptimized
             sizes="55vw"
             className="object-cover object-[58%_center]"
           />
@@ -86,7 +85,6 @@ export default function HomePage() {
             alt="Muslim family at home, the children having a live Qur’an lesson with their teacher on a laptop"
             fill
             priority
-            unoptimized
             sizes="100vw"
             className="object-cover object-[52%_center]"
           />
@@ -290,7 +288,7 @@ export default function HomePage() {
                 alt="Father and son reading the Qur’an together at home"
                 fill
                 sizes="(max-width: 1024px) 90vw, 480px"
-                className="object-cover object-center"
+                className="object-cover object-[42%_center]"
               />
             </div>
             <Float className="relative z-10 -mt-14 ml-auto mr-1 w-fit sm:absolute sm:-bottom-16 sm:-right-10 sm:mt-0 sm:mr-0" rotate={3} delay={0.4}>

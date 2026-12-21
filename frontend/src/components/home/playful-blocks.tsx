@@ -358,7 +358,7 @@ export function TeacherSection({ next = palette.cream, prev }: { next?: string; 
             alt="Teacher in a kufi giving a live one-to-one lesson to a student on his laptop, the Qur’an open on the desk"
             fill
             unoptimized
-            className="object-cover object-[52%_25%]"
+            className="object-cover object-[76%_center]"
           />
           {prev && (
             <>
