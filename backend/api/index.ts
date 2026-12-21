@@ -27,6 +27,8 @@ const defaultCorsOrigins = [
   'http://127.0.0.1:3000',
   'https://ilm-connect-nine.vercel.app',
   'https://ilm-connect-frontend.vercel.app',
+  'https://ilmbit.com',
+  'https://www.ilmbit.com',
 ];
 
 function parseCorsOrigins(): string[] {
@@ -65,7 +67,8 @@ async function bootstrap() {
         callback(null, true);
         return;
       }
-      callback(new Error(`CORS origin not allowed: ${origin}`));
+      // Refuse quietly: no CORS headers, instead of throwing and returning a 500
+      callback(null, false);
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
