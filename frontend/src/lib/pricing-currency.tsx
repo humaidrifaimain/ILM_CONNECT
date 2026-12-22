@@ -10,7 +10,13 @@ import { MobileCurrencySelector } from '@/components/mobile-currency-selector';
 
 export interface PricingCurrency { code: string; region: string; lkrPerUnit: number; rateDate: string; source: string | null; fetchedAt: string | null; available: boolean; stale: boolean; }
 export function usePricingCurrencies() {
-  return useQuery<PricingCurrency[]>({ queryKey: ['pricingCurrencies'], queryFn: () => apiFetch('/subscriptions/currencies'), staleTime: 0, refetchOnWindowFocus: 'always', refetchInterval: 30000 });
+  return useQuery<PricingCurrency[]>({
+    queryKey: ['pricingCurrencies'],
+    queryFn: () => apiFetch('/subscriptions/currencies'),
+    staleTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchInterval: false,
+  });
 }
 const selections = new Map<string, PricingCurrencyCode>();
 function readSelection(key: string) {

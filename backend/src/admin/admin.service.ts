@@ -37,13 +37,8 @@ export class AdminService {
   }
 
   async getStats() {
-    const totalStudents = await this.prisma.user.count({ where: { role: 'STUDENT' } });
-    const activeStudents = await this.prisma.user.count({ where: { role: 'STUDENT', status: 'ACTIVE' } });
-    
-    const activeLecturers = await this.prisma.user.count({ where: { role: 'LECTURER', status: 'ACTIVE' } });
-    const pendingApplications = await this.prisma.user.count({ where: { role: 'LECTURER', status: 'PENDING' } });
-
-    const today = new Date();
+    const now = new Date();
+    const today = new Date(now);
     today.setHours(0, 0, 0, 0);
     const endOfToday = new Date(today);
     endOfToday.setDate(today.getDate() + 1);
@@ -52,44 +47,57 @@ export class AdminService {
     startOfWeek.setDate(today.getDate() - today.getDay());
     const endOfWeek = new Date(startOfWeek);
     endOfWeek.setDate(startOfWeek.getDate() + 7);
-    
+
     const startOfMonth = monthPeriod(colomboMonth()).start;
 
-    const sessionsToday = await this.prisma.session.count({
-      where: { startsAt: { gte: today, lt: endOfToday } },
-    });
+    const [
+      totalStudents,
+      activeStudents,
+      activeLecturers,
+      pendingApplications,
+      sessionsToday,
+      sessionsThisWeek,
+      mrrRes,
+      revenueRes,
+      payoutsRes,
+      ratingRes,
+      paymentFailures,
+      unassignedStudents,
+      lecturerChangeRequests,
+    ] = await Promise.all([
+      this.prisma.user.count({ where: { role: 'STUDENT' } }),
+      this.prisma.user.count({ where: { role: 'STUDENT', status: 'ACTIVE' } }),
+      this.prisma.user.count({ where: { role: 'LECTURER', status: 'ACTIVE' } }),
+      this.prisma.user.count({ where: { role: 'LECTURER', status: 'PENDING' } }),
+      this.prisma.session.count({ where: { startsAt: { gte: today, lt: endOfToday } } }),
+      this.prisma.session.count({ where: { startsAt: { gte: startOfWeek, lt: endOfWeek } } }),
+      this.prisma.subscription.aggregate({
+        _sum: { lkrAmount: true },
+        where: { status: 'ACTIVE', currentPeriodEnd: { gt: now } },
+      }),
+      this.prisma.payment.aggregate({
+        _sum: { amountLkr: true },
+        where: { status: 'SUCCESSFUL', processedAt: { gte: startOfMonth } },
+      }),
+      this.prisma.payout.aggregate({
+        _sum: { amountLkr: true },
+        where: { status: 'SUCCESSFUL', completedAt: { gte: startOfMonth } },
+      }),
+      this.prisma.rating.aggregate({
+        _avg: { score: true },
+      }),
+      this.prisma.payment.count({
+        where: { status: 'FAILED', processedAt: { gte: startOfWeek } },
+      }),
+      this.prisma.studentProfile.count({ where: { assignedLecturerId: null } }),
+      this.prisma.supportTicket.count({ where: { type: 'LECTURER_CHANGE', status: 'PENDING' } }),
+    ]);
 
-    const sessionsThisWeek = await this.prisma.session.count({
-      where: { startsAt: { gte: startOfWeek, lt: endOfWeek } },
-    });
-
-    const mrrRes = await this.prisma.subscription.aggregate({
-      _sum: { lkrAmount: true },
-      where: { status: 'ACTIVE', currentPeriodEnd: { gt: new Date() } },
-    });
     const mrrLKR = mrrRes._sum.lkrAmount || 0;
     const mrrUSD = null; // No verified currency conversion is configured.
-
-    const revenueRes = await this.prisma.payment.aggregate({
-      _sum: { amountLkr: true },
-      where: { status: 'SUCCESSFUL', processedAt: { gte: startOfMonth } },
-    });
     const revenueThisMonth = revenueRes._sum.amountLkr || 0;
-
-    const payoutsRes = await this.prisma.payout.aggregate({
-      _sum: { amountLkr: true },
-      where: { status: 'SUCCESSFUL', completedAt: { gte: startOfMonth } },
-    });
     const payoutsThisMonth = payoutsRes._sum.amountLkr || 0;
-
-    const ratingRes = await this.prisma.rating.aggregate({
-      _avg: { score: true },
-    });
     const avgRating = ratingRes._avg.score ? Number(ratingRes._avg.score.toFixed(1)) : 0;
-
-    const paymentFailures = await this.prisma.payment.count({
-      where: { status: 'FAILED', processedAt: { gte: startOfWeek } },
-    });
 
     return {
       revenueThisMonth,
@@ -103,8 +111,8 @@ export class AdminService {
       sessionsThisWeek,
       payoutsThisMonth,
       profitThisMonth: revenueThisMonth - payoutsThisMonth,
-      unassignedStudents: await this.prisma.studentProfile.count({ where: { assignedLecturerId: null } }),
-      lecturerChangeRequests: await this.prisma.supportTicket.count({ where: { type: 'LECTURER_CHANGE', status: 'PENDING' } }),
+      unassignedStudents,
+      lecturerChangeRequests,
       paymentFailures,
       churnRate: null,
       avgRating,

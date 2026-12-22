@@ -153,7 +153,8 @@ export default function AdminAnalyticsPage() {
   } = useQuery<AnalyticsOverviewResponse>({
     queryKey: ['adminAnalytics', range],
     queryFn: () => apiFetch(`/admin/analytics?range=${range}`),
-    refetchInterval: 15000,
+    refetchInterval: 25000,
+    refetchIntervalInBackground: false,
   });
 
   const filteredVisits = useMemo(() => {

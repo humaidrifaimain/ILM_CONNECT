@@ -140,42 +140,46 @@ export default function DashboardSidebar() {
     retry: 1,
   });
 
-  // Live unread message count — polls every 30s
+  // Live unread message count — polls every 60s when tab is active
   const { data: unreadData } = useQuery<{ count: number }>({
     queryKey: ['unreadMessageCount'],
     queryFn: () => apiFetch('/messages/unread-count'),
-    refetchInterval: 30000,
+    refetchInterval: 60000,
+    refetchIntervalInBackground: false,
     enabled: !!user && (pathname.startsWith('/student') || pathname.startsWith('/lecturer')),
   });
   const unreadCount = unreadData?.count ?? 0;
 
-  // Live admin pending requests count — polls every 30s
+  // Live admin pending requests count — polls every 60s when tab is active
   const isAdminRoute = pathname.startsWith('/admin');
   const { data: adminTickets } = useQuery<SupportTicketSummary[]>({
     queryKey: ['adminSupportTickets'],
     queryFn: () => apiFetch('/support/tickets'),
     enabled: !!user && isAdminRoute,
-    refetchInterval: 30000,
+    refetchInterval: 60000,
+    refetchIntervalInBackground: false,
   });
   const pendingRequestsCount = adminTickets?.filter(
     (ticket) => ticket.status === 'PENDING' || ticket.status === 'IN_REVIEW'
   ).length ?? 0;
 
-  // Live admin waitlist leads count — polls every 30s
+  // Live admin waitlist leads count — polls every 60s when tab is active
   const { data: adminWaitlist } = useQuery<unknown[]>({
     queryKey: ['adminWaitlistSidebarCount'],
     queryFn: () => apiFetch('/admin/waitlist'),
     enabled: !!user && isAdminRoute,
-    refetchInterval: 30000,
+    refetchInterval: 60000,
+    refetchIntervalInBackground: false,
   });
   const waitlistCount = adminWaitlist?.length ?? 0;
 
-  // Live visitors count for sidebar badge — polls every 30s
+  // Live visitors count for sidebar badge — polls every 60s when tab is active
   const { data: adminAnalytics } = useQuery<{ summary?: { liveVisitors?: number } }>({
     queryKey: ['adminAnalyticsSidebarCount'],
     queryFn: () => apiFetch('/admin/analytics?range=24h'),
     enabled: !!user && isAdminRoute,
-    refetchInterval: 30000,
+    refetchInterval: 60000,
+    refetchIntervalInBackground: false,
   });
   const liveVisitorsCount = adminAnalytics?.summary?.liveVisitors ?? 0;
   

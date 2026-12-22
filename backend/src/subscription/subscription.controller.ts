@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Body, UseGuards, Request, Headers } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Body, UseGuards, Request, Headers, Header } from '@nestjs/common';
 import { SubscriptionService } from './subscription.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -10,9 +10,11 @@ export class SubscriptionController {
   constructor(private readonly subscriptionService: SubscriptionService) {}
 
   @Get('currencies')
+  @Header('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600')
   getCurrencies() { return this.subscriptionService.getCurrencies(); }
 
   @Get('plans')
+  @Header('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600')
   getPlans() { return this.subscriptionService.getPlans(); }
 
   @Post('quote')

@@ -10,7 +10,7 @@ const SESSION_ACTIVE_KEY = 'ilm_visit_last_active';
 const SESSION_DURATION_KEY = 'ilm_visit_duration_sec';
 const COUNTRY_STORAGE_KEY = 'ilm_visit_country_code';
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
-const HEARTBEAT_INTERVAL_MS = 30 * 1000;
+const HEARTBEAT_INTERVAL_MS = 45 * 1000;
 
 function generateId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {

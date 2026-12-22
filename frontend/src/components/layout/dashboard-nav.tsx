@@ -103,7 +103,9 @@ export function DashboardTopbar() {
   const { data: notifications = [] } = useQuery<Notification[]>({
     queryKey: ['notifications'],
     queryFn: () => apiFetch('/notifications'),
-    refetchInterval: 7000,
+    refetchInterval: 20000,
+    refetchIntervalInBackground: false,
+    staleTime: 15000,
     enabled: !!user && isInDashboard,
   });
 

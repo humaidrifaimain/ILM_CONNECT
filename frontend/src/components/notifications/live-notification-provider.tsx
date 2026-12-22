@@ -182,17 +182,36 @@ export function LiveNotificationProvider({ children }: { children: React.ReactNo
     [addToast],
   );
 
-  // 1. Primary: Server-Sent Events (SSE) stream for instant real-time delivery
+  // 1. Primary: Server-Sent Events (SSE) stream paused in hidden tabs with exponential backoff
   useEffect(() => {
     if (!user) return;
 
     let eventSource: EventSource | null = null;
-    let reconnectTimeout: NodeJS.Timeout | null = null;
+    let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
+    let backoffMs = 15000;
+    let disposed = false;
+
+    const closeStream = () => {
+      if (reconnectTimeout) {
+        clearTimeout(reconnectTimeout);
+        reconnectTimeout = null;
+      }
+      if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+      }
+    };
 
     const connectSSE = () => {
+      if (disposed || document.visibilityState === 'hidden') return;
+      closeStream();
       try {
         const streamUrl = `${API_BASE_URL}/notifications/stream`;
         eventSource = new EventSource(streamUrl, { withCredentials: true });
+
+        eventSource.onopen = () => {
+          backoffMs = 15000;
+        };
 
         eventSource.onmessage = (event) => {
           try {
@@ -213,27 +232,42 @@ export function LiveNotificationProvider({ children }: { children: React.ReactNo
             eventSource.close();
             eventSource = null;
           }
-          // Attempt reconnect after 10s
-          reconnectTimeout = setTimeout(connectSSE, 10000);
+          if (disposed || document.visibilityState === 'hidden') return;
+          const delay = backoffMs;
+          backoffMs = Math.min(backoffMs * 2, 120000);
+          reconnectTimeout = setTimeout(connectSSE, delay);
         };
       } catch {
         // SSE not supported or network error
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        closeStream();
+      } else {
+        backoffMs = 15000;
+        connectSSE();
+      }
+    };
+
     connectSSE();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      if (eventSource) eventSource.close();
-      if (reconnectTimeout) clearTimeout(reconnectTimeout);
+      disposed = true;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      closeStream();
     };
   }, [user, addToast]);
 
-  // 2. Secondary: Fast Polling fallback (every 7 seconds)
+  // 2. Secondary: Shared polling cache with DashboardTopbar to avoid duplicate /notifications queries
   const { data: latestNotifications } = useQuery<any[]>({
-    queryKey: ['liveNotificationPoll', user?.id],
+    queryKey: ['notifications'],
     queryFn: () => apiFetch('/notifications', { skipRedirect: true }),
-    refetchInterval: 7000,
+    refetchInterval: 20000,
+    refetchIntervalInBackground: false,
+    staleTime: 15000,
     enabled: !!user,
   });
 

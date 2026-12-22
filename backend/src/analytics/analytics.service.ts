@@ -176,15 +176,34 @@ export class AnalyticsService {
       rangeStart = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     }
 
+    const visitSelect = {
+      id: true,
+      sessionId: true,
+      visitorId: true,
+      country: true,
+      countryCode: true,
+      entryPath: true,
+      currentPath: true,
+      referrer: true,
+      deviceType: true,
+      pageViews: true,
+      durationSeconds: true,
+      startedAt: true,
+      lastSeenAt: true,
+    } as const;
+
     const [visits, liveVisits] = await Promise.all([
       this.prisma.siteVisit.findMany({
         where: rangeStart ? { startedAt: { gte: rangeStart } } : undefined,
         orderBy: { lastSeenAt: 'desc' },
+        take: 5000,
+        select: visitSelect,
       }),
       this.prisma.siteVisit.findMany({
         where: { lastSeenAt: { gte: liveCutoff } },
         orderBy: { lastSeenAt: 'desc' },
         take: 50,
+        select: visitSelect,
       }),
     ]);
 
